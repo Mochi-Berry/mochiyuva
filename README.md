@@ -8,8 +8,8 @@ Modul ini menjawab pertanyaan "apakah MochiBerry perlu bikin layer shim libuv?" 
 
 - libuv tetap 100% upstream; tidak ada patch, fork, atau modifikasi ABI.
 - `mochiyuva.dll` hanya `LoadLibraryA` / `dlopen` dan binding simbol.
-- Tidak ada vendor source libuv di repo ini; hanya manifest pin upstream.
-- Update OTA dilakukan dengan mengganti `uv.dll` / `libuv.so` sesuai manifest.
+- libuv tersedia sebagai git submodule di `libuv/` — hanya link ke upstream, bukan source yang disalin/dipatch.
+- Update OTA dilakukan dengan mengganti `uv.dll` / `libuv.so` sesuai manifest di path `libuv/`.
 - `MOCHIYUVA_LIBUV` bisa dipakai untuk memilih path libuv saat runtime.
 - Engine inti tetap kecil; tidak ada event loop kedua yang dipakskan ke MBJS.
 
@@ -17,13 +17,26 @@ Modul ini menjawab pertanyaan "apakah MochiBerry perlu bikin layer shim libuv?" 
 
 ```text
 mochiyuva/
-├── mochi_modules/mochiyuva.dll   # adaptor native, build output
+├── libuv/                        # git submodule upstream, tanpa patch
+├── mochi_modules/lib/            # adaptor native, build output
 ├── mochi_modules/include/        # header adapter + ABI
 ├── mochi_modules/src/            # implementasi C
 ├── mochi_modules/manifest.json   # manifest modul + ota
 ├── node_modules/src/index.js     # JS face
 ├── ota/manifest.json             # manifest OTA
 └── docs/                         # arsitektur, ABI, sandbox
+```
+
+Clone dengan submodule:
+
+```bash
+git clone --recurse-submodules https://github.com/Mochi-Berry/mochiyuva.git
+```
+
+Jika sudah clone tanpa submodule:
+
+```bash
+git submodule update --init --recursive
 ```
 
 ## Build

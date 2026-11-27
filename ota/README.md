@@ -1,6 +1,6 @@
 # OTA
 
-`mochiyuva` sengaja tidak membawa source libuv. Update libuv dilakukan sebagai penggantian biner eksternal.
+`mochiyuva` menautkan libuv sebagai git submodule di `libuv/` (upstream, tanpa patch). Update libuv dilakukan dengan mengganti biner hasil build di path tersebut; adapter tidak ikut berubah.
 
 ## Alur
 
@@ -16,8 +16,9 @@
 
 Default resolver mencari:
 
-- `uv.dll`, `libuv.dll`, `libuv-1.dll`, `uv_x86_64.dll`
-- `libuv.so.1`, `libuv.so`, `libuv.dylib`
+- `libuv/uv.dll`, `libuv/libuv.dll`, `libuv/libuv-1.dll`, `libuv/uv_x86_64.dll`
+- `libuv/libuv.so.1`, `libuv/libuv.so`, `libuv/libuv.dylib`
+- fallback sistem: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
 
 Launcher bisa menimpa urutan dengan:
 

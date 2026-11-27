@@ -5,11 +5,17 @@
   "abi_version": "MBC1",
   "mode": "external-library-swap",
   "patch_upstream": false,
+  "submodule": {
+    "path": "libuv",
+    "url": "https://github.com/libuv/libuv.git",
+    "ref": "v1.51.0",
+    "commit": "5152db2cbfeb5582e9c27c5ea1dba2cd9e10759b"
+  },
   "assets": [
     {
       "id": "libuv-x86_64-windows",
       "path": "uv.dll",
-      "target": "mochi_modules/native/uv.dll",
+      "target": "libuv/uv.dll",
       "arch": "x86_64",
       "os": "windows",
       "source": "https://github.com/libuv/libuv.git",
@@ -20,7 +26,7 @@
     {
       "id": "libuv-x86_64-linux",
       "path": "libuv.so.1",
-      "target": "mochi_modules/native/libuv.so.1",
+      "target": "libuv/libuv.so.1",
       "arch": "x86_64",
       "os": "linux",
       "source": "https://github.com/libuv/libuv.git",
@@ -31,7 +37,7 @@
     {
       "id": "libuv-aarch64-linux",
       "path": "libuv.so.1",
-      "target": "mochi_modules/native/libuv.so.1",
+      "target": "libuv/libuv.so.1",
       "arch": "aarch64",
       "os": "linux",
       "source": "https://github.com/libuv/libuv.git",
@@ -42,7 +48,7 @@
     {
       "id": "libuv-arm64-macos",
       "path": "libuv.dylib",
-      "target": "mochi_modules/native/libuv.dylib",
+      "target": "libuv/libuv.dylib",
       "arch": "arm64",
       "os": "darwin",
       "source": "https://github.com/libuv/libuv.git",

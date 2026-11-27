@@ -13,6 +13,7 @@
   "files": [
     "node_modules/",
     "mochi_modules/",
+    "libuv/",
     "ota/",
     "docs/",
     "README.md"

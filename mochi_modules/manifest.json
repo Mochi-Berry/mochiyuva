@@ -37,6 +37,8 @@
     "libuv": {
       "upstream": "https://github.com/libuv/libuv.git",
       "upstream_ref": "v1.51.0",
+      "submodule_path": "libuv",
+      "submodule_commit": "5152db2cbfeb5582e9c27c5ea1dba2cd9e10759b",
       "patched": false,
       "linked_statically": false,
       "artifacts": {

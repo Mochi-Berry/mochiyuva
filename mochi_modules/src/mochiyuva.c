@@ -142,6 +142,8 @@ static int try_bind(const char *path)
 static int ensure_path(const char *path)
 {
     static const char *builtin[] = {
+        "libuv/uv.dll", "libuv/libuv.dll", "libuv/libuv-1.dll", "libuv/uv_x86_64.dll",
+        "libuv/libuv.so.1", "libuv/libuv.so", "libuv/libuv.dylib",
         "uv.dll", "libuv.dll", "libuv-1.dll", "uv_x86_64.dll",
         "libuv.so.1", "libuv.so", "libuv.dylib"
     };

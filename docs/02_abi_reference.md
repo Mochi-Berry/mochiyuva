@@ -63,7 +63,8 @@ Urutan:
 
 1. argumen `load(path)` bila diberikan
 2. environment `MOCHIYUVA_LIBUV`
-3. kandidat bawaan: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
+3. kandidat bawaan: `libuv/uv.dll`, `libuv/libuv.dll`, `libuv/libuv-1.dll`, `libuv/libuv.so.1`, `libuv/libuv.so`, `libuv/libuv.dylib`
+4. fallback nama sistem: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
 
 ## Handle
 

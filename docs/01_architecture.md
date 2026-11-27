@@ -20,8 +20,10 @@ JS / native addon
 mochiyuva.dll  (adaptor, ABI stabil, tidak menyimpan state libuv)
         |
         v dlopen / LoadLibraryA
-uv.dll / libuv.so / libuv.dylib  (upstream, netral)
+libuv/uv.dll | libuv/libuv.so | libuv/libuv.dylib  (dari submodule upstream)
 ```
+
+`libuv/` adalah git submodule ke `https://github.com/libuv/libuv.git` pada tag `v1.51.0`. Isinya tidak dipatch; repo ini hanya menyimpan pointer commit.
 
 `mochiyuva` menyimpan satu function-table untuk simbol yang dipakai. Semua struct opaque (`uv_loop_t`, `uv_timer_t`, `uv_poll_t`, `uv_async_t`) tetap milik libuv; adaptor hanya meneruskan pointer.
 
