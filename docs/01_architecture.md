@@ -25,7 +25,7 @@ libuv/uv.dll | libuv/libuv.so | libuv/libuv.dylib  (dari submodule upstream)
 
 `libuv/` adalah git submodule ke `https://github.com/libuv/libuv.git` pada tag `v1.51.0`. Isinya tidak dipatch; repo ini hanya menyimpan pointer commit.
 
-`mochiyuva` menyimpan satu function-table untuk simbol yang dipakai. Semua struct opaque (`uv_loop_t`, `uv_timer_t`, `uv_poll_t`, `uv_async_t`) tetap milik libuv; adaptor hanya meneruskan pointer.
+`mochiyuva` menyimpan satu function-table berisi 296 simbol `uv_*` (v1.51.0) plus metadata ringan. Tidak ada struct yang disalin; semua struct opaque (`uv_loop_t`, `uv_timer_t`, `uv_poll_t`, `uv_async_t`, dll.) tetap milik libuv dan adaptor hanya meneruskan pointer.
 
 ## Modus
 
@@ -33,8 +33,8 @@ libuv/uv.dll | libuv/libuv.so | libuv/libuv.dylib  (dari submodule upstream)
 - `UV_RUN_ONCE = 1`
 - `UV_RUN_NOWAIT = 2`
 
-## Cakupan awal
+## Cakupan saat ini
 
-Simbol yang di-adaptasi: `uv_default_loop`, `uv_run`, `uv_loop_close`, `uv_timer_init`, `uv_timer_start`, `uv_timer_stop`, `uv_poll_init`, `uv_poll_start`, `uv_poll_stop`, `uv_async_init`, `uv_async_send`, `uv_close`, `uv_version`, `uv_strerror`, `uv_err_name`, `uv_update_time`, `uv_now`.
+Registry mencakup seluruh keluarga API libuv yang stabil di v1.51.0: loop, handle/req, timer, prepare/check/idle, poll, async, signal, stream, TCP, UDP, pipe, TTY, fs, fs-event, fs-poll, process, DNS, thread/sinkronisasi, OS, utilitas, error, dan versi.
 
-Simbol lain bisa ditambah tanpa mengubah nama paket atau ABI versi selama `_abi_version` tetap `MBC1`.
+Wrapper typed disediakan untuk jalur panas; sisanya dipanggil lewat `invoke(name, ...)`. Menambah simbol cukup mendaftarkan nama + metadata di `YUVA_SYMBOL_LIST`; ABI `MBC1` dan nama paket tetap.

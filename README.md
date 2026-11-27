@@ -59,11 +59,19 @@ Setelah build, salin `mochi_modules/lib/mochiyuva_x86_64.dll` ke `mochi_modules/
 ```js
 import * as yuva from 'mochiyuva';
 
-const info = yuva.load();
-const loop = yuva.defaultLoop();
-yuva.run(loop, 1); // UV_RUN_ONCE
-yuva.loopClose(loop);
+yuva.load();
+const loop = yuva.uv.loop.default();
+yuva.uv.loop.run(loop, yuva.constants.UV_RUN_ONCE);
+yuva.uv.loop.close(loop);
+
+// jalur generik untuk 296 simbol uv_* yang terdaftar
+yuva.invoke('version');
+yuva.invoke('uv_version_string');
+yuva.uv.timer.start(timer, cbPtr, 1000, 0);
+yuva.uv.fs.open(req, path, yuva.constants.UV_FS_O_RDONLY, 0o644, cbPtr);
 ```
+
+`yuva.constants` berisi konstanta libuv, `yuva.uv` berisi namespace per grup (`loop`, `timer`, `fs`, `tcp`, `udp`, `dns`, `thread`, `os`, dll.), dan `yuva.flat` berisi semua simbol dengan nama pendek maupun lengkap. Callback tetap berupa pointer fungsi native; JS closure tidak dikonversi otomatis.
 
 Jika libuv belum tersedia, `load()` mengembalikan `{loaded:false, error:"..."}` dan modul tidak melempar kecuali fungsi adaptor dipanggil langsung.
 

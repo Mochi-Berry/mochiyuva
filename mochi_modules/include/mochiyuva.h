@@ -1,7 +1,7 @@
 #ifndef MOCHIYUVA_H
 #define MOCHIYUVA_H
 
-#define MOCHIYUVA_VERSION "0.1.0"
+#define MOCHIYUVA_VERSION "0.2.0"
 #define MOCHIYUVA_ABI_VERSION "MBC1"
 
 int mochiyuva_libuv_loaded(void);
