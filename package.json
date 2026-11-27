@@ -1,0 +1,24 @@
+{
+  "name": "mochiyuva",
+  "version": "0.1.0",
+  "description": "Neutral libuv adapter layer for MochiBerry/MBJS with OTA-friendly dynamic loading",
+  "main": "node_modules/src/index.js",
+  "license": "MIT",
+  "keywords": [
+    "mochiberry",
+    "mbjs",
+    "libuv",
+    "ota"
+  ],
+  "files": [
+    "node_modules/",
+    "mochi_modules/",
+    "ota/",
+    "docs/",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "make build",
+    "selftest": "mbjs selftest/mochiyuva.js"
+  }
+}

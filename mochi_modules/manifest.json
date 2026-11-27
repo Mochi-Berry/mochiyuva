@@ -1,0 +1,51 @@
+{
+  "name": "mochiyuva",
+  "version": "0.1.0",
+  "type": "native",
+  "status": "operational",
+  "abi_version": "MBC1",
+  "include": "include",
+  "lib": "lib",
+  "native": "native",
+  "engine_inc": "E:/bcf/mochiberry",
+  "exports": [
+    "load",
+    "isLoaded",
+    "libuvVersion",
+    "status",
+    "defaultLoop",
+    "run",
+    "loopClose",
+    "timerInit",
+    "timerStart",
+    "timerStop",
+    "pollInit",
+    "pollStart",
+    "pollStop",
+    "asyncInit",
+    "asyncSend",
+    "close",
+    "strerror",
+    "errName",
+    "updateTime",
+    "now"
+  ],
+  "ota": {
+    "mode": "external-library-swap",
+    "adapter_version": "0.1.0",
+    "abi_version": "MBC1",
+    "libuv": {
+      "upstream": "https://github.com/libuv/libuv.git",
+      "upstream_ref": "v1.51.0",
+      "patched": false,
+      "linked_statically": false,
+      "artifacts": {
+        "x86_64-windows": "uv.dll",
+        "x86_64-linux": "libuv.so.1",
+        "aarch64-linux": "libuv.so.1",
+        "arm64-macos": "libuv.dylib"
+      }
+    },
+    "strategy": "replace libuv binary only; mochiyuva ABI unchanged"
+  }
+}
