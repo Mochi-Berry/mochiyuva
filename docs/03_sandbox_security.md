@@ -1,24 +1,24 @@
 # 03 — Sandbox Security
 
-## Model kepercayaan
+## Trust model
 
-`mochiyuva` memuat pustaka native dari path yang diberikan aplikasi. Ini bukan sandbox crypto boundary; ini adalah adapter runtime. Pastikan path berasal dari source yang dipercaya.
+`mochiyuva` loads a native library from a path supplied by the application. This is not a crypto sandbox boundary; it is a runtime adapter. Ensure the path comes from a trusted source.
 
-## Aturan
+## Rules
 
-- Jangan menerima path libuv dari input pengguna yang tidak tervalidasi.
-- `ota/manifest.json` harus berisi `sha256` sebelum dipakai produksi.
-- Verification dilakukan sebelum atomic rename ke path aktif.
-- Jangan menimpa `uv.dll` yang sedang dipakai proses tanpa restart/atomic swap.
-- `MOCHIYUVA_LIBUV` hanya boleh di-set oleh launcher yang dipercaya.
+- Never accept a libuv path from unvalidated user input.
+- `ota/manifest.json` must carry a `sha256` before production use.
+- Verification happens before the atomic rename to the active path.
+- Do not overwrite an in-use `uv.dll` without a restart/atomic swap.
+- `MOCHIYUVA_LIBUV` may only be set by a trusted launcher.
 
-## Isolasi
+## Isolation
 
-- Adaptor tidak menulis file.
-- Adaptor tidak membuka network.
-- Adaptor tidak memanggil `system()` atau exec.
-- Adaptor hanya memanggil simbol libuv yang ada di function-table.
+- The adapter writes no files.
+- The adapter opens no network connections.
+- The adapter never calls `system()` or exec.
+- The adapter only calls libuv symbols present in the function-table.
 
 ## Failure mode
 
-Jika libuv tidak ditemukan atau simbol wajib hilang, `load()` mengembalikan status `{loaded:false, error:"..."}`. Fungsi `uv_*` yang dipanggil sebelum load sukses mengembalikan `NULL`, `0`, atau string kosong tergantung tipe return.
+If libuv is not found or a required symbol is missing, `load()` returns `{loaded:false, error:"..."}`. `uv_*` functions called before a successful load return `NULL`, `0`, or an empty string depending on the return type.

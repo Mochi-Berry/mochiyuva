@@ -1,34 +1,34 @@
 # OTA
 
-`mochiyuva` menautkan libuv sebagai git submodule di `libuv/` (upstream, tanpa patch). Update libuv dilakukan dengan mengganti biner hasil build di path tersebut; adapter tidak ikut berubah.
+`mochiyuva` pins libuv as a git submodule at `libuv/` (upstream, unpatched). A libuv update is done by swapping the built binary at that path; the adapter does not change.
 
-## Alur
+## Flow
 
-1. Pilih asset yang sesuai di `manifest.json`.
-2. Isi `sha256` dan `size` dari build upstream resmi.
-3. Download ke file temporary.
-4. Verifikasi checksum.
-5. Simpan biner lama sebagai `<target>.prev`.
-6. Atomic rename ke `target`.
-7. Restart proses MBJS.
+1. Pick the matching asset in `manifest.json`.
+2. Fill in `sha256` and `size` from the official upstream build.
+3. Download to a temporary file.
+4. Verify the checksum.
+5. Save the old binary as `<target>.prev`.
+6. Atomically rename to `target`.
+7. Restart the MBJS process.
 
-## Path aktif
+## Active path
 
-Default resolver mencari:
+The default resolver looks for:
 
 - `libuv/uv.dll`, `libuv/libuv.dll`, `libuv/libuv-1.dll`, `libuv/uv_x86_64.dll`
 - `libuv/libuv.so.1`, `libuv/libuv.so`, `libuv/libuv.dylib`
-- fallback sistem: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
+- system fallback: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
 
-Launcher bisa menimpa urutan dengan:
+A launcher can override the order with:
 
 ```bash
-MOCHIYUVA_LIBUV=/path/ke/uv.dll mbjs app.js
+MOCHIYUVA_LIBUV=/path/to/uv.dll mbjs app.js
 ```
 
-## Kenapa OTA-friendly
+## Why OTA-friendly
 
-- ABI `MBC1` tidak berubah saat libuv minor/patch berubah.
-- `mochiyuva.dll` tidak di-link statis ke libuv.
-- Libuv tidak dipatch, jadi bisa diganti dengan biner upstream.
-- Rollback cukup menukar file biner lama.
+- The `MBC1` ABI does not change when libuv minor/patch changes.
+- `mochiyuva.dll` is not statically linked to libuv.
+- libuv is unpatched, so it can be replaced with an upstream binary.
+- Rollback is just swapping the old binary back.

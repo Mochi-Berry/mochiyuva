@@ -1,15 +1,15 @@
 # 01 — Architecture
 
-## Keputusan
+## Decision
 
-MochiBerry tidak membuat shim libuv penuh. `mochiyuva` adalah adaptor eksternal yang memuat libuv resmi secara dynamic loading.
+MochiBerry does not build a full libuv shim. `mochiyuva` is an external adapter that loads the official libuv library via dynamic loading.
 
-Alasan:
+Rationale:
 
-- libuv sudah mature dan netral; meniru seluruh API hanya menambah bloat.
-- Engine MBJS tetap <1 MB dan RAM rendah; tidak ada event loop tambahan yang dijalankan default.
-- OTA lebih aman karena biner libuv bisa diganti independent dari adapter.
-- Tidak ada risiko patch upstream hilang saat libuv update.
+- libuv is already mature and neutral; replicating its whole API only adds bloat.
+- The MBJS engine stays <1 MB and low-RAM; no extra event loop runs by default.
+- OTA is safer because the libuv binary can be swapped independently of the adapter.
+- No risk of losing an upstream patch when libuv updates.
 
 ## Boundary
 
@@ -17,24 +17,24 @@ Alasan:
 JS / native addon
         |
         v
-mochiyuva.dll  (adaptor, ABI stabil, tidak menyimpan state libuv)
+mochiyuva.dll  (adapter, stable ABI, holds no libuv state)
         |
         v dlopen / LoadLibraryA
-libuv/uv.dll | libuv/libuv.so | libuv/libuv.dylib  (dari submodule upstream)
+libuv/uv.dll | libuv/libuv.so | libuv/libuv.dylib  (from the upstream submodule)
 ```
 
-`libuv/` adalah git submodule ke `https://github.com/libuv/libuv.git` pada tag `v1.51.0`. Isinya tidak dipatch; repo ini hanya menyimpan pointer commit.
+`libuv/` is a git submodule of `https://github.com/libuv/libuv.git` pinned at tag `v1.51.0`. Its contents are unpatched; this repo only stores the commit pointer.
 
-`mochiyuva` menyimpan satu function-table berisi 296 simbol `uv_*` (v1.51.0) plus metadata ringan. Tidak ada struct yang disalin; semua struct opaque (`uv_loop_t`, `uv_timer_t`, `uv_poll_t`, `uv_async_t`, dll.) tetap milik libuv dan adaptor hanya meneruskan pointer.
+`mochiyuva` keeps one function-table of 296 `uv_*` symbols (v1.51.0) plus light metadata. No struct is copied; all opaque structs (`uv_loop_t`, `uv_timer_t`, `uv_poll_t`, `uv_async_t`, etc.) remain owned by libuv and the adapter only forwards pointers.
 
-## Modus
+## Modes
 
 - `UV_RUN_DEFAULT = 0`
 - `UV_RUN_ONCE = 1`
 - `UV_RUN_NOWAIT = 2`
 
-## Cakupan saat ini
+## Current coverage
 
-Registry mencakup seluruh keluarga API libuv yang stabil di v1.51.0: loop, handle/req, timer, prepare/check/idle, poll, async, signal, stream, TCP, UDP, pipe, TTY, fs, fs-event, fs-poll, process, DNS, thread/sinkronisasi, OS, utilitas, error, dan versi.
+The registry covers the whole stable libuv API family at v1.51.0: loop, handle/req, timer, prepare/check/idle, poll, async, signal, stream, TCP, UDP, pipe, TTY, fs, fs-event, fs-poll, process, DNS, thread/synchronization, OS, utilities, error, and version.
 
-Wrapper typed disediakan untuk jalur panas; sisanya dipanggil lewat `invoke(name, ...)`. Menambah simbol cukup mendaftarkan nama + metadata di `YUVA_SYMBOL_LIST`; ABI `MBC1` dan nama paket tetap.
+Typed wrappers are provided for the hot paths; everything else is called through `invoke(name, ...)`. Adding a symbol only requires registering its name + metadata in `YUVA_SYMBOL_LIST`; the `MBC1` ABI and the package name stay fixed.

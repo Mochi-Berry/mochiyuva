@@ -1,17 +1,17 @@
 # 02 — ABI Reference
 
-## Versi
+## Version
 
-- `ABI_VERSION = MBC1` (stabil, tidak berubah saat libuv di-upgrade)
+- `ABI_VERSION = MBC1` (stable; unchanged when libuv is upgraded)
 - `adapter version = 0.2.0`
 - libuv upstream: `v1.51.0` (`0x013300`)
-- registry: 296 simbol `uv_*`
+- registry: 296 `uv_*` symbols
 
-## Tiga lapis API
+## Three API layers
 
-### 1. C ABI stabil
+### 1. Stable C ABI
 
-Fungsi typed tetap diekspor untuk jalur yang paling sering dipakai:
+Typed functions are still exported for the most-used paths:
 
 ```c
 int mochiyuva_load(const char *path);
@@ -47,27 +47,27 @@ int mochiyuva_handle_size(int type);
 int mochiyuva_req_size(int type);
 ```
 
-Nama C di atas adalah wrapper adapter; simbol libuv aslinya tidak di-replace. Semua struct tetap opaque dan menjadi milik libuv.
+The C names above are adapter wrappers; the original libuv symbols are not replaced. All structs stay opaque and owned by libuv.
 
-### 2. Registry generik
+### 2. Generic registry
 
-`mochiyuva.c` menyimpan tabel `YSymbol` berisi nama, metadata, dan alamat simbol hasil `dlsym`/`GetProcAddress`.
+`mochiyuva.c` keeps a `YSymbol` table holding the name, metadata, and the symbol address resolved by `dlsym`/`GetProcAddress`.
 
-Exports registry:
+Registry exports:
 
-| Fungsi | Return |
+| Function | Return |
 |---|---|
-| `available(name)` | boolean; nama boleh `uv_*` atau tanpa prefix |
-| `symbolCount()` | jumlah simbol terdaftar |
-| `symbolName(index)` | nama simbol, atau string kosong |
+| `available(name)` | boolean; name may be `uv_*` or without the prefix |
+| `symbolCount()` | number of registered symbols |
+| `symbolName(index)` | symbol name, or empty string |
 | `symbolMeta(index)` | `name\|ret\|args\|nargs\|available` |
-| `symbols()` | JSON array berisi `{name,ret,args,nargs,available}` |
-| `invoke(name, ...)` | memanggil simbol; `uv_` ditambahkan otomatis bila belum ada |
+| `symbols()` | JSON array of `{name,ret,args,nargs,available}` |
+| `invoke(name, ...)` | calls the symbol; `uv_` is auto-prepended if missing |
 
 Metadata `ret`: `i` int, `p` pointer, `u` unsigned/uint64, `s` string, `v` void.
-Metadata `args`: tiap argumen `n` number atau `s` string; argumen tambahan dilewatkan sebagai `void*`/double sesuai posisi.
+Metadata `args`: each argument `n` number or `s` string; extra arguments are passed as `void*`/double by position.
 
-Contoh C/JS generik:
+Generic C/JS example:
 
 ```js
 yuva.invoke('version');                       // -> 78592
@@ -78,15 +78,15 @@ yuva.available('uv_timer_start');             // -> true
 
 ### 3. JS face
 
-`node_modules/src/index.js` dan `mochi_modules/script/index.js` mengekspor:
+`node_modules/src/index.js` and `mochi_modules/script/index.js` export:
 
-- `constants` — konstanta libuv (`UV_RUN_*`, handle/req types, errno, fs flags, dll.)
-- `uv` — namespace per grup: `loop`, `handle`, `req`, `timer`, `prepare`, `check`, `idle`, `poll`, `async`, `signal`, `stream`, `tcp`, `udp`, `pipe`, `tty`, `fs`, `fsEvent`, `fsPoll`, `process`, `thread`, `mutex`, `rwlock`, `sem`, `cond`, `barrier`, `key`, `os`, `dns`, `util`, `misc`
-- `flat` — semua simbol dengan dua kunci: `uv_version` dan `version`
+- `constants` — libuv constants (`UV_RUN_*`, handle/req types, errno, fs flags, etc.)
+- `uv` — per-group namespace: `loop`, `handle`, `req`, `timer`, `prepare`, `check`, `idle`, `poll`, `async`, `signal`, `stream`, `tcp`, `udp`, `pipe`, `tty`, `fs`, `fsEvent`, `fsPoll`, `process`, `thread`, `mutex`, `rwlock`, `sem`, `cond`, `barrier`, `key`, `os`, `dns`, `util`, `misc`
+- `flat` — every symbol under two keys: `uv_version` and `version`
 - `invoke`, `available`, `symbolCount`, `symbolName`, `symbolMeta`, `symbols`
-- helper `alloc`, `free`, `bufAlloc`, `bufData`, `bufLen`, `bufSet`, `bufFree`, `readString`, `writeString`, `readDouble`, `readInt`, `readUInt`
+- helpers `alloc`, `free`, `bufAlloc`, `bufData`, `bufLen`, `bufSet`, `bufFree`, `readString`, `writeString`, `readDouble`, `readInt`, `readUInt`
 
-Contoh:
+Example:
 
 ```js
 import * as yuva from 'mochiyuva';
@@ -101,20 +101,20 @@ yuva.uv.fs.open(req, path, yuva.constants.UV_FS_O_RDONLY, 0o644, cbPtr);
 yuva.invoke('uv_os_homedir', buffer, size);
 ```
 
-Callback `cbPtr` adalah alamat fungsi native dalam bentuk number. JS biasa tidak bisa mengirim closure sebagai callback; gunakan C ABI atau addon native untuk callback asli.
+Callback `cbPtr` is a native function address as a number. Plain JS cannot pass a closure as a callback; use the C ABI or a native addon for real callbacks.
 
-## Pencarian libuv
+## libuv lookup
 
-Urutan:
+Order:
 
-1. argumen `load(path)` bila diberikan
-2. environment `MOCHIYUVA_LIBUV`
-3. kandidat bawaan: `libuv/uv.dll`, `libuv/libuv.dll`, `libuv/libuv-1.dll`, `libuv/libuv.so.1`, `libuv/libuv.so`, `libuv/libuv.dylib`
-4. fallback nama sistem: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
+1. `load(path)` argument if given
+2. `MOCHIYUVA_LIBUV` environment variable
+3. built-in candidates: `libuv/uv.dll`, `libuv/libuv.dll`, `libuv/libuv-1.dll`, `libuv/libuv.so.1`, `libuv/libuv.so`, `libuv/libuv.dylib`
+4. system-name fallback: `uv.dll`, `libuv.dll`, `libuv-1.dll`, `libuv.so.1`, `libuv.so`, `libuv.dylib`
 
-## Handle dan memori
+## Handles and memory
 
-- Handle/pointer dikirim lewat `double`; pointer berada di bawah 2^53 pada target yang didukung.
-- Handle yang dibuat wrapper typed dibebaskan oleh `close()` memakai callback internal.
-- Untuk API dengan `uv_buf_t`, pakai `bufAlloc(size)`, `bufSet(buf, data, len)`, `bufData(buf)`, `bufLen(buf)`, lalu `bufFree(buf)`.
-- Untuk API dengan `char*`, pakai `alloc`/`readString`/`writeString` atau `free`.
+- Handles/pointers travel as `double`; pointers stay below 2^53 on supported targets.
+- Handles created by a typed wrapper are released by `close()` using an internal callback.
+- For APIs with `uv_buf_t`, use `bufAlloc(size)`, `bufSet(buf, data, len)`, `bufData(buf)`, `bufLen(buf)`, then `bufFree(buf)`.
+- For APIs with `char*`, use `alloc`/`readString`/`writeString` or `free`.
