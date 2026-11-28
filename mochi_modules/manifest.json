@@ -77,5 +77,9 @@
       }
     },
     "strategy": "replace libuv binary only; mochiyuva ABI unchanged"
-  }
+  },
+  "headers": [
+    "include/mochiyuva.h",
+    "include/mochiyuva_abi.h"
+  ]
 }
